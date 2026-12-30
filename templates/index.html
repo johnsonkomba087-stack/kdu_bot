@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KDU Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<aside>
+  <strong>KDU Assistant</strong>
+  <button id="newChat">New chat</button>
+  <nav id="chatList"></nav>
+  <small>Answers can be wrong. Confirm fees and dates with the university.</small>
+</aside>
+<main>
+  <div id="messages" aria-live="polite"></div>
+  <form id="form">
+    <textarea id="input" rows="1" maxlength="500" placeholder="Ask about admissions, fees, dorms, jobs" aria-label="Your question"></textarea>
+    <button id="send">Send</button>
+  </form>
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
