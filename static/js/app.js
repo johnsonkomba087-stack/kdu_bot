@@ -12,8 +12,21 @@ const escapeHtml = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 function render(text) {
     let html = '', list = null;
     const close = () => { if (list) html += `</${list}>`; list = null; };
+    let rows = [];
+    const table = () => {
+        if (rows.length) html += '<div class="scroll"><table>' + rows.map((r, i) =>
+            '<tr>' + r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join('') + '</tr>').join('') + '</table></div>';
+        rows = [];
+    };
     for (const raw of text.split('\n')) {
         const line = escapeHtml(raw.trim()).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        if (line.startsWith('|')) {
+            close();
+            if (!/^[|\s:-]+$/.test(line)) rows.push(line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+            continue;
+        }
+        table();
+        if (/^-{3,}$/.test(line)) { close(); continue; }
         const item = line.match(/^(?:([-*•])|\d{1,2}\.)\s+(.*)/);
         if (item) {
             const tag = item[1] ? 'ul' : 'ol';
@@ -27,6 +40,7 @@ function render(text) {
         else if (line) html += `<p>${line}</p>`;
     }
     close();
+    table();
     return html;
 }
 
@@ -46,6 +60,13 @@ function fill(el, message) {
         note.className = 'sources';
         note.textContent = 'Sources: ' + message.sources.join(', ');
         el.append(note);
+    }
+    if (message.content) {
+        const copy = document.createElement('button');
+        copy.className = 'copy';
+        copy.textContent = 'Copy';
+        copy.onclick = () => navigator.clipboard?.writeText(message.content).then(() => copy.textContent = 'Copied');
+        el.append(copy);
     }
 }
 
